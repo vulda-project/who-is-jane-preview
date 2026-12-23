@@ -55,7 +55,11 @@
     {role:"최재형",actors:"임호준",x:"25%",y:"50%",asset:"cast-ensemble.jpg"},
     {role:"주인 게이샤",actors:"",x:"100%",y:"100%",asset:"cast-ensemble.jpg"},
   ];
-  const fixedEnsemble = ["이석진","정이석","장영준","서성종","김지원","정혜영","신서현"];
+  const maleEnsemble = ["이석진","정이석","장영준","서성종"], femaleEnsemble = ["김지원","정혜영","신서현"];
+  const fixedEnsemble = [...maleEnsemble,...femaleEnsemble];
+  // Temporary illustrations until each actor's photo arrives; women's roles decide which set a resting actor uses.
+  const femaleRoles = ["설희","링링","조마리아","주인 게이샤"];
+  const maleArt = [["50%","50%"],["75%","50%"],["100%","50%"]], femaleArt = [["0%","100%"],["25%","100%"],["50%","100%"],["75%","100%"]];
   const singer = "이성수";
   const roleAliases={남앙1:"앙상블",남앙2:"앙상블",남앙3:"앙상블",남앙4:"앙상블",여앙1:"앙상블",여앙2:"앙상블",여앙3:"앙상블",여앙4:"앙상블",주인게이샤:"주인 게이샤"};
   for (const label of ["남성 앙상블","여성 앙상블",...Array.from({length:4},(_,i)=>`남성 앙상블 ${i+1}`),...Array.from({length:4},(_,i)=>`여성 앙상블 ${i+1}`)]) roleAliases[label]="앙상블";
@@ -182,13 +186,22 @@
   }
   function renderEnsemble(show) {
     const {names,complete}=ensembleFor(show), singers=assignedActors(show,"싱어");
-    const item=(role,name)=>`<li><span>${esc(role)}</span><strong>${esc(name)}</strong></li>`;
-    document.getElementById("cast-ensemble").innerHTML=`<h3>앙상블 · 싱어</h3>${complete?"":"<p>회차별 배역이 정해지면 앙상블 배우가 추가됩니다.</p>"}<ul>${names.map(name=>item("앙상블",name)).join("")}${(singers.length?singers:[singer]).map(name=>item("싱어",name)).join("")}</ul>`;
+    const actorsOf=female=>castBoard.filter(c=>femaleRoles.includes(c.role)===female).flatMap(c=>c.actors.split(" · "));
+    const women=[...femaleEnsemble,...actorsOf(true)], men=[...maleEnsemble,...actorsOf(false)];
+    let m=0,w=0;
+    const card=name=>{
+      const art=women.includes(name)?femaleArt[w++%femaleArt.length]:men.includes(name)?maleArt[m++%maleArt.length]:null;
+      return cardHtml({role:"앙상블",...(art?{x:art[0],y:art[1],asset:"cast-ensemble.jpg"}:{})},name);
+    };
+    document.getElementById("cast-ensemble").innerHTML=`<h3 class="cast-ensemble-title">앙상블 · 싱어</h3>${complete?"":'<p class="cast-ensemble-note">회차별 배역이 정해지면 앙상블 배우가 추가됩니다.</p>'}<div class="cast-board">${names.map(card).join("")}${(singers.length?singers:[singer]).map(name=>cardHtml({role:"싱어",x:"50%",y:"50%",asset:"cast-group.jpg"},name)).join("")}</div>`;
   }
   function castCard(c, show) {
     const assigned=assignedActors(show,c.role);
     // Several candidates without an assignment stay undisclosed: only one of them performs in a given show.
     const shown=assigned.length?assigned.join(" · "):c.actors&&!isShared(c)?c.actors:"추후 공개";
+    return cardHtml(c,shown);
+  }
+  function cardHtml(c, shown) {
     const art=c.asset?`<div class="cast-art" role="img" aria-label="${esc(c.role)} 배역 콘셉트 일러스트, 실제 배우 사진 아님" style="--cast-image:url('assets/${c.asset}');--cast-size:${c.asset==='cast-group.jpg'?'100% 100%':c.asset==='cast-ensemble.jpg'?'500% 300%':'300% 200%'};--cast-x:${c.x};--cast-y:${c.y}"></div>`:`<div class="cast-art cast-art--placeholder" role="img" aria-label="${esc(c.role)} 배역 이미지 준비 중"><span aria-hidden="true">WHO IS JANE?</span></div>`;
     return `<article class="cast-card">${art}<div class="cast-label"><h3>${esc(c.role)}</h3><span>${esc(shown)}</span></div></article>`;
   }
