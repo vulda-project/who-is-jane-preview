@@ -48,27 +48,21 @@
     {role:"조도선",actors:castNames(doubleRoles,doublePairs,"조도선"),x:"0%",y:"0%",asset:"cast-ensemble.jpg"},
     {role:"우덕순",actors:castNames(doubleRoles,doublePairs,"우덕순"),x:"50%",y:"100%",asset:"cast-concepts.jpg"},
     {role:"왕웨이",actors:"",x:"50%",y:"0%",asset:"cast-ensemble.jpg"},
-    {role:"와다",actors:"오명석",x:"75%",y:"0%",asset:"cast-ensemble.jpg"},
+    {role:"와다",actors:"",x:"75%",y:"0%",asset:"cast-ensemble.jpg"},
     {role:"외무대신",actors:"이상훈",x:"100%",y:"0%",asset:"cast-ensemble.jpg"},
     {role:"조마리아",actors:"",x:"100%",y:"100%",asset:"cast-concepts.jpg"},
     {role:"김내관",actors:"김태연",x:"0%",y:"50%",asset:"cast-ensemble.jpg"},
     {role:"최재형",actors:"임호준",x:"25%",y:"50%",asset:"cast-ensemble.jpg"},
     {role:"주인 게이샤",actors:"",x:"100%",y:"100%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"정이석",ensemble:true,x:"50%",y:"50%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"장영준",ensemble:true,x:"75%",y:"50%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"서성종",ensemble:true,x:"100%",y:"50%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"오수연",ensemble:true,x:"0%",y:"100%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"신진욱",ensemble:true,x:"25%",y:"100%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"김지원",ensemble:true,x:"50%",y:"100%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"정혜영",ensemble:true,x:"75%",y:"100%",asset:"cast-ensemble.jpg"},
-    {role:"앙상블",actors:"신서현",ensemble:true,x:"100%",y:"100%",asset:"cast-ensemble.jpg"},
   ];
+  const fixedEnsemble = ["이석진","정이석","장영준","서성종","김지원","정혜영","신서현"];
+  const singer = "이성수";
   const roleAliases={남앙1:"앙상블",남앙2:"앙상블",남앙3:"앙상블",남앙4:"앙상블",여앙1:"앙상블",여앙2:"앙상블",여앙3:"앙상블",여앙4:"앙상블",주인게이샤:"주인 게이샤"};
   for (const label of ["남성 앙상블","여성 앙상블",...Array.from({length:4},(_,i)=>`남성 앙상블 ${i+1}`),...Array.from({length:4},(_,i)=>`여성 앙상블 ${i+1}`)]) roleAliases[label]="앙상블";
   function roleName(role) { return roleAliases[role] || role; }
   function allCastRoles() {
     const roles=[...castBoard];
-    const known=new Set(castBoard.map(c=>c.role));
+    const known=new Set([...castBoard.map(c=>c.role),"앙상블","싱어"]);
     for (const show of data.shows) for (const item of (show.casting||[])) {
       const name=roleName(item.role);
       if (name && !known.has(name)) {known.add(name);roles.push({role:name,actors:""});}
@@ -172,10 +166,29 @@
     heading.textContent=`${Number(selectedDay.slice(5,7))}월 ${Number(selectedDay.slice(8))}일 ${weekday}`;
     grid.innerHTML=data.shows.filter(show=>show.day===selectedDay).sort((a,b)=>a.slot-b.slot).map(card).join('');
   }
+  function assignedActors(show, role) {
+    return [...new Set((Array.isArray(show.casting)?show.casting:[]).filter(x=>roleName(x.role)===role).map(x=>x.actor).filter(Boolean))];
+  }
+  // Roles played by different actors on different days, or whose actors are not announced yet.
+  function isShared(c) { return !c.actors || c.actors.includes(" · "); }
+  // Actors resting from their own role join the ensemble. A list entered for the show replaces this rule.
+  function ensembleFor(show) {
+    const entered=assignedActors(show,"앙상블");
+    if (entered.length) return {names:entered,complete:true};
+    const shared=castBoard.filter(isShared), decided=shared.filter(c=>assignedActors(show,c.role).length);
+    const onStage=new Set((show.casting||[]).map(x=>x.actor));
+    const resting=decided.flatMap(c=>c.actors.split(" · ")).filter(name=>name&&!onStage.has(name));
+    return {names:[...new Set([...fixedEnsemble,...resting])].filter(name=>!onStage.has(name)),complete:decided.length===shared.length};
+  }
+  function renderEnsemble(show) {
+    const {names,complete}=ensembleFor(show), singers=assignedActors(show,"싱어");
+    const item=(role,name)=>`<li><span>${esc(role)}</span><strong>${esc(name)}</strong></li>`;
+    document.getElementById("cast-ensemble").innerHTML=`<h3>앙상블 · 싱어</h3>${complete?"":"<p>회차별 배역이 정해지면 앙상블 배우가 추가됩니다.</p>"}<ul>${names.map(name=>item("앙상블",name)).join("")}${(singers.length?singers:[singer]).map(name=>item("싱어",name)).join("")}</ul>`;
+  }
   function castCard(c, show) {
-    const assigned=Array.isArray(show.casting)?[...new Set(show.casting.filter(x=>roleName(x.role)===c.role&&(!c.ensemble||x.actor===c.actors)).map(x=>x.actor).filter(Boolean))]:[];
+    const assigned=assignedActors(show,c.role);
     // Several candidates without an assignment stay undisclosed: only one of them performs in a given show.
-    const shown=assigned.length?assigned.join(" · "):c.actors&&!c.actors.includes(" · ")?c.actors:"추후 공개";
+    const shown=assigned.length?assigned.join(" · "):c.actors&&!isShared(c)?c.actors:"추후 공개";
     const art=c.asset?`<div class="cast-art" role="img" aria-label="${esc(c.role)} 배역 콘셉트 일러스트, 실제 배우 사진 아님" style="--cast-image:url('assets/${c.asset}');--cast-size:${c.asset==='cast-group.jpg'?'100% 100%':c.asset==='cast-ensemble.jpg'?'500% 300%':'300% 200%'};--cast-x:${c.x};--cast-y:${c.y}"></div>`:`<div class="cast-art cast-art--placeholder" role="img" aria-label="${esc(c.role)} 배역 이미지 준비 중"><span aria-hidden="true">WHO IS JANE?</span></div>`;
     return `<article class="cast-card">${art}<div class="cast-label"><h3>${esc(c.role)}</h3><span>${esc(shown)}</span></div></article>`;
   }
@@ -197,6 +210,7 @@
     const state=bookingState(show);
     document.querySelectorAll('.cast-reserve').forEach(box=>{box.innerHTML=state==="예약 가능"?`<button type="button" class="button" data-reserve="${show.id}" aria-label="${esc(kst(show.starts_at))} 회차 예약하기">이 회차 예약하기</button>`:`<span>${state}</span>`;});
     document.getElementById('cast-board').innerHTML=allCastRoles().map(c=>castCard(c,show)).join('');
+    renderEnsemble(show);
   }
   function revealHome() {
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -352,7 +366,7 @@
   }
   function home() {
     const settings = data.settings;
-    shell(`<section class="hero"><div class="hero-main"><div class="hero-title-wrap"><p class="hero-script-title" aria-hidden="true">WHO IS <span class="hero-script-jane">JANE</span></p><h1 class="hero-title">누가 <span class="hero-title-accent">죄인인가</span></h1></div><div id="story" class="hero-story"><p class="hero-context">나라가 무너지던 시대,<br>끝내 물러서지 않은 사람들</p><p class="hero-dateline">1909년, 하얼빈</p><p class="hero-story-lead">그날의 <span class="hero-choice-accent">선택</span>을 다시 마주합니다.</p></div><div class="hero-meta"><span>2027. 02. 27 — 03. 01</span><span>서일대학교 배양관</span></div><a class="hero-link" href="#schedule">공연 일정 · 예약 <span aria-hidden="true">↗</span></a></div><aside class="story-archive" aria-label="안중근 의사 자료 사진"><figure class="archive-portrait"><img src="ahn-jung-geun-portrait.jpg" alt="안중근 의사의 흑백 초상 사진" loading="lazy"><figcaption>도마 안중근</figcaption></figure><figure class="archive-handprint"><div class="archive-handprint-crop"><img src="ahn-handprint-original.jpg" alt="안중근 의사 유묵 인내에 찍힌 약지 끝마디가 없는 왼손바닥 인장" loading="lazy"></div><figcaption></figcaption></figure></aside><a class="hero-scroll" href="#schedule">공연 일정 보기 <span aria-hidden="true">↓</span></a></section><section id="schedule" class="reveal"><p class="overline">PERFORMANCES</p><h2>공연 일정</h2><p class="section-intro">공연 날짜를 선택해 회차별 시간과 출연진을 확인하세요.</p><div class="schedule-layout"><div class="schedule-calendar" aria-label="공연 날짜 선택"><div class="calendar-legend"><span class="calendar-legend-mark" aria-hidden="true"></span>표시된 날짜에 공연이 있습니다.</div>${scheduleCalendar()}</div><div class="schedule-detail"><p class="schedule-detail-label">선택한 공연일</p><h3 id="selected-day-title"></h3><p class="schedule-venue">장소 <a href="https://map.kakao.com/link/search/${encodeURIComponent(settings.venue || "서일대학교 배양관")}" target="_blank" rel="noopener noreferrer">${esc(settings.venue || "장소 안내 준비 중")} <span aria-hidden="true">↗</span></a><span>주차비는 지원되지 않습니다.</span></p><div id="show-grid" class="show-grid" aria-live="polite"></div></div></div></section><section id="cast" class="cast-section reveal"><div class="cast-heading"><div><p class="overline">THE PEOPLE</p><h2>캐스팅</h2><p id="cast-selection-note"></p></div><div class="cast-reserve"></div></div><div class="cast-selectors" role="group" aria-label="공연 날짜와 회차 선택">${data.shows.map(castSelector).join("")}</div><div id="cast-board" class="cast-board"></div><div class="cast-reserve cast-reserve--end"></div></section><section class="info"><div><p class="overline">VENUE</p><h2>공연 안내</h2><p>${esc(settings.venue || "장소 안내 준비 중")}</p><p>러닝타임 ${Math.floor(settings.running_minutes/60)}시간 ${settings.running_minutes%60}분 (인터미션 포함)</p><p>${esc(settings.entry_info)}</p>${contactLine()}</div><div><p class="overline">YOUR RESERVATION</p><h2>내 예약</h2><p>예약 전화번호 또는 예약번호로 찾고 문자 인증 후 내용을 확인할 수 있습니다.</p><a class="button outline" href="#lookup">예약 확인하기</a></div></section>`);
+    shell(`<section class="hero"><div class="hero-main"><div class="hero-title-wrap"><p class="hero-script-title" aria-hidden="true">WHO IS <span class="hero-script-jane">JANE</span></p><h1 class="hero-title">누가 <span class="hero-title-accent">죄인인가</span></h1></div><div id="story" class="hero-story"><p class="hero-context">나라가 무너지던 시대,<br>끝내 물러서지 않은 사람들</p><p class="hero-dateline">1909년, 하얼빈</p><p class="hero-story-lead">그날의 <span class="hero-choice-accent">선택</span>을 다시 마주합니다.</p></div><div class="hero-meta"><span>2027. 02. 27 — 03. 01</span><span>서일대학교 배양관</span></div><a class="hero-link" href="#schedule">공연 일정 · 예약 <span aria-hidden="true">↗</span></a></div><aside class="story-archive" aria-label="안중근 의사 자료 사진"><figure class="archive-portrait"><img src="ahn-jung-geun-portrait.jpg" alt="안중근 의사의 흑백 초상 사진" loading="lazy"><figcaption>도마 안중근</figcaption></figure><figure class="archive-handprint"><div class="archive-handprint-crop"><img src="ahn-handprint-original.jpg" alt="안중근 의사 유묵 인내에 찍힌 약지 끝마디가 없는 왼손바닥 인장" loading="lazy"></div><figcaption></figcaption></figure></aside><a class="hero-scroll" href="#schedule">공연 일정 보기 <span aria-hidden="true">↓</span></a></section><section id="schedule" class="reveal"><p class="overline">PERFORMANCES</p><h2>공연 일정</h2><p class="section-intro">공연 날짜를 선택해 회차별 시간과 출연진을 확인하세요.</p><div class="schedule-layout"><div class="schedule-calendar" aria-label="공연 날짜 선택"><div class="calendar-legend"><span class="calendar-legend-mark" aria-hidden="true"></span>표시된 날짜에 공연이 있습니다.</div>${scheduleCalendar()}</div><div class="schedule-detail"><p class="schedule-detail-label">선택한 공연일</p><h3 id="selected-day-title"></h3><p class="schedule-venue">장소 <a href="https://map.kakao.com/link/search/${encodeURIComponent(settings.venue || "서일대학교 배양관")}" target="_blank" rel="noopener noreferrer">${esc(settings.venue || "장소 안내 준비 중")} <span aria-hidden="true">↗</span></a><span>주차비는 지원되지 않습니다.</span></p><div id="show-grid" class="show-grid" aria-live="polite"></div></div></div></section><section id="cast" class="cast-section reveal"><div class="cast-heading"><div><p class="overline">THE PEOPLE</p><h2>캐스팅</h2><p id="cast-selection-note"></p></div><div class="cast-reserve"></div></div><div class="cast-selectors" role="group" aria-label="공연 날짜와 회차 선택">${data.shows.map(castSelector).join("")}</div><div id="cast-board" class="cast-board"></div><div id="cast-ensemble" class="cast-ensemble"></div><div class="cast-reserve cast-reserve--end"></div></section><section class="info"><div><p class="overline">VENUE</p><h2>공연 안내</h2><p>${esc(settings.venue || "장소 안내 준비 중")}</p><p>러닝타임 ${Math.floor(settings.running_minutes/60)}시간 ${settings.running_minutes%60}분 (인터미션 포함)</p><p>${esc(settings.entry_info)}</p>${contactLine()}</div><div><p class="overline">YOUR RESERVATION</p><h2>내 예약</h2><p>예약 전화번호 또는 예약번호로 찾고 문자 인증 후 내용을 확인할 수 있습니다.</p><a class="button outline" href="#lookup">예약 확인하기</a></div></section>`);
     renderSelectedDay();
     renderCastSelection();
     revealHome();
