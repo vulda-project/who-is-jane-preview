@@ -306,8 +306,13 @@
       write(overlay.querySelector('.intro-meaning span'),75),
     ]);
   }
+  function openAtTop() {
+    window.scrollTo({top:0,behavior:'instant'});
+    history.scrollRestoration='auto';
+  }
   function closeIntro() {
     if (introOverlay?.classList.contains('is-exiting')) return;
+    openAtTop();
     const overlay=introOverlay;
     const hadFocus=!!introOverlay?.contains(document.activeElement);
     if (overlay) {
@@ -336,8 +341,8 @@
     if (introSeen) return;
     introSeen=true;
     if (location.hash && location.hash!=='#home') return;
-    if (!window.JANE_STROKES || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    window.scrollTo(0,0);
+    if (!window.JANE_STROKES || matchMedia('(prefers-reduced-motion: reduce)').matches) {openAtTop();return;}
+    window.scrollTo({top:0,behavior:'instant'});
     const overlay=document.createElement('div');
     overlay.className='intro-overlay';
     overlay.setAttribute('role','dialog');
@@ -587,5 +592,11 @@
     finally {if(submit)submit.disabled=false;}
   });
   window.addEventListener("hashchange",render);
+  // Opening or refreshing the home page always plays the intro and starts at the top,
+  // even when the address still points to a section or the browser remembers a scroll position.
+  if (["home","schedule","cast","story"].includes(currentHash())) {
+    history.scrollRestoration="manual";
+    if (location.hash) history.replaceState(null,"",location.pathname+location.search);
+  }
   render();
 })();
