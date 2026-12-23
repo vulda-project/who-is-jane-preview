@@ -500,3 +500,6 @@ body .hero-title.hero-title,body #schedule>h2,body .cast-heading h2,body .info h
 
 /* Expected end time, quieter than the start time. */
 .show-card .show-end{margin-left:4px;color:#5c554b;font:500 15px 'Noto Serif KR',serif;letter-spacing:0;white-space:nowrap}
+
+/* The question's key word echoes JANE's red, one step lighter so the title stays readable. */
+body.is-home .hero-title .hero-title-accent{color:#b8434a}
