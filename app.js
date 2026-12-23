@@ -183,7 +183,7 @@
     const when=new Date(s.starts_at);
     const weekday=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",weekday:"short"}).format(when);
     const time=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(when);
-    return `<button type="button" class="cast-show" data-cast-show="${s.id}" aria-label="${esc(kst(s.starts_at))} ${s.slot}회" aria-pressed="false"><strong>${esc(s.day.slice(5).replace("-","."))} <small>${esc(weekday)}</small></strong><span>${esc(time)} · ${s.slot}회</span></button>`;
+    return `<button type="button" class="cast-show" data-cast-show="${s.id}" aria-label="${esc(kst(s.starts_at))} ${s.slot}회차" aria-pressed="false"><strong>${esc(s.day.slice(5).replace("-","."))} <small>${esc(weekday)}</small></strong><span>${esc(time)} · ${s.slot}회차</span></button>`;
   }
   function renderCastSelection() {
     const show=data.shows.find(s=>s.id===castShowId)||data.shows[0];
@@ -368,7 +368,7 @@
       const soldOut=data.shows.every(s=>s.booked>=s.capacity);
       page(soldOut?"전 회차 매진":"예약 준비 중",`<p>${soldOut?"모든 회차가 매진되었습니다.":"지금 예약할 수 있는 회차가 없습니다."}</p>${contactLine()}${back}`,"RESERVATION");return;
     }
-    const options=bookable.map(s=>`<option value="${s.id}" ${s.id===selectedShow?"selected":""}>${esc(kst(s.starts_at))} · ${s.slot}회</option>`).join("");
+    const options=bookable.map(s=>`<option value="${s.id}" ${s.id===selectedShow?"selected":""}>${esc(kst(s.starts_at))} · ${s.slot}회차</option>`).join("");
     page("공연 예약",`<p>전화번호당 예약은 한 건만 가능합니다.</p>${data.sms_available?"":"<p class='alert-inline'>문자 발송 상한에 도달했습니다. 예약번호를 완료 화면에서 확인해 보관하세요.</p>"}<form id="reserve-form"><label>공연 회차<select name="show_id" required><option value="">회차 선택</option>${options}</select></label><label>휴대전화 번호<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" required></label><label>예약 인원<input name="people" type="number" min="1" max="${data.settings.max_people}" value="1" required></label><label>배우에게 전할 응원의 말 <small>선택 · 최대 500자</small><textarea name="cheer" maxlength="500" rows="4" placeholder="이름·연락처는 적지 말아 주세요."></textarea></label><div class="consent"><strong>개인정보 수집·이용 동의</strong><p>예약과 공연 안내에 필요한 정보만 받습니다.</p><dl class="consent-list"><div><dt>이용 목적</dt><dd>예약 관리, 예약·공연 안내 문자 발송, 공연 당일 입장 확인, 응원의 말 전달</dd></div><div><dt>수집 항목</dt><dd>필수: 휴대전화 번호, 예약 인원, 공연 회차<br>선택: 응원의 말</dd></div><div><dt>보유 기간</dt><dd>${esc(kst(data.settings.purge_after))}까지 보관한 뒤 예약 시스템에서 삭제합니다. 시스템 백업과 문자 발송 기록은 각 서비스의 보관 기간이 지나면 삭제됩니다.</dd></div><div><dt>동의 거부</dt><dd>동의를 거부하실 수 있으나, 동의하지 않으면 예약할 수 없습니다.</dd></div></dl><label class="checkbox"><input type="checkbox" name="consent" required> <span>개인정보 수집·이용에 동의합니다. (필수)</span></label></div><div id="turnstile"></div><button class="button" type="submit">예약 확정하기</button></form>`,"RESERVATION");
     mountTurnstile();
   }
@@ -448,8 +448,8 @@
   function showEditor(s,shows) {
     const cast=(s.casting||[]).map(x=>`${x.role} | ${x.actor}`).join("\n");
     const options=shows.filter(other=>other.id!==s.id).map(other=>
-      `<option value="${other.id}">${esc(other.day)} · ${other.slot}회</option>`).join("");
-    return `<form class="show-editor" data-id="${s.id}"><h3>${esc(s.day)} · ${s.slot}회</h3><label>시작 시각<input name="starts_at" value="${esc(s.starts_at||"")}" placeholder="2027-02-27T14:00:00+09:00" required></label><label>정원<input name="capacity" type="number" min="1" value="${s.capacity}" required></label><label>캐스팅 (배역 | 배우)<textarea name="casting" rows="4">${esc(cast)}</textarea></label><div class="copy-casting"><select name="copy_source" aria-label="캐스팅을 복사할 회차"><option value="">다른 회차 선택</option>${options}</select><button type="button" class="button outline small" data-copy-casting>캐스팅 가져오기</button></div><label class="checkbox"><input name="booking_open" type="checkbox" ${s.booking_open?"checked":""}> 예약 가능</label><button class="button small">저장</button></form>`;
+      `<option value="${other.id}">${esc(other.day)} · ${other.slot}회차</option>`).join("");
+    return `<form class="show-editor" data-id="${s.id}"><h3>${esc(s.day)} · ${s.slot}회차</h3><label>시작 시각<input name="starts_at" value="${esc(s.starts_at||"")}" placeholder="2027-02-27T14:00:00+09:00" required></label><label>정원<input name="capacity" type="number" min="1" value="${s.capacity}" required></label><label>캐스팅 (배역 | 배우)<textarea name="casting" rows="4">${esc(cast)}</textarea></label><div class="copy-casting"><select name="copy_source" aria-label="캐스팅을 복사할 회차"><option value="">다른 회차 선택</option>${options}</select><button type="button" class="button outline small" data-copy-casting>캐스팅 가져오기</button></div><label class="checkbox"><input name="booking_open" type="checkbox" ${s.booking_open?"checked":""}> 예약 가능</label><button class="button small">저장</button></form>`;
   }
   async function adminView(kind) {
     const token=await adminToken();
