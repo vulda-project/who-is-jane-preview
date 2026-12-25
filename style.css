@@ -518,8 +518,14 @@ body.is-home .hero-title .hero-title-accent{color:#b8434a}
 
 /* Nothing behind the opening calligraphy may move or show through until the overlay has gone. */
 body.is-home .hero-main{animation:none}
-body.is-home.intro-hold .hero-title-wrap,body.is-home.intro-hold .hero-story,body.is-home.intro-hold .hero-meta,body.is-home.intro-hold .hero-link,body.is-home.intro-hold .hero-scroll,body.is-home.intro-hold .hero-script-title{animation:none;transition:none;opacity:0}
+body.is-home.intro-hold .hero-title-wrap,body.is-home.intro-hold .hero-story,body.is-home.intro-hold .hero-meta,body.is-home.intro-hold .hero-link,body.is-home.intro-hold .hero-scroll{animation:none;transition:none;opacity:0}
 body.is-home.intro-hold .hero-scroll span{animation:none}
 
 /* The photos never move: they sit in place behind the overlay and are simply uncovered as it fades. */
 body.is-home .story-archive,body.is-home.home-motion-ready .story-archive{animation:none;opacity:1;transform:none}
+
+/* The title brightens in place as the overlay starts to fade; the text below follows once it has gone. */
+body.is-home.intro-hold.intro-leaving .hero-title-wrap{opacity:1;transition:opacity .5s ease}
+body.is-home.home-motion-ready .hero-title-wrap{animation:none;opacity:1;transform:none}
+body.is-home.home-motion-ready .hero-story{animation-delay:0s}
+body.is-home.home-motion-ready .hero-meta,body.is-home.home-motion-ready .hero-link{animation-delay:.15s}

@@ -328,7 +328,7 @@
     const hadFocus=!!introOverlay?.contains(document.activeElement);
     // The page behind stays hidden and still until the overlay is completely gone, then the photos and title arrive.
     const startHomeMotion=()=>{
-      document.body.classList.remove('intro-hold');
+      document.body.classList.remove('intro-hold','intro-leaving');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('home-motion-ready');
     };
     if (overlay) {
@@ -341,6 +341,7 @@
         startHomeMotion();
       };
       overlay.classList.add('is-exiting');
+      document.body.classList.add('intro-leaving');
       overlay.addEventListener('transitionend',event=>{if (event.target===overlay) finish();});
       window.setTimeout(finish,1500);
     } else startHomeMotion();
