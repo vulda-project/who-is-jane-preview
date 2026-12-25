@@ -529,3 +529,92 @@ body.is-home.intro-hold.intro-leaving .hero-title-wrap{opacity:1;transition:opac
 body.is-home.home-motion-ready .hero-title-wrap{animation:none;opacity:1;transform:none}
 body.is-home.home-motion-ready .hero-story{animation-delay:0s}
 body.is-home.home-motion-ready .hero-meta,body.is-home.home-motion-ready .hero-link{animation-delay:.15s}
+
+/* Several bookings on one phone: a heading, then one ticket with its own controls per show. */
+.manage-head{margin-bottom:0}
+.manage-head h1{margin-bottom:8px}
+.booth-show{display:block;margin-bottom:22px}
+
+/* Staff screens: a plain, bright work tool, deliberately separate from the show's look. */
+body.is-admin{background:#f3f4f6;color:#1a1d21;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;line-height:1.5}
+body.is-admin :is(h1,h2,h3,p,label,button,input,select,textarea,summary,dt,dd,th,td,strong,span){font-family:inherit;letter-spacing:0}
+body.is-admin>header{height:56px;background:#1a1d21;border:0}
+body.is-admin>footer{display:none}
+body.is-admin .brand{color:#fff}
+body.is-admin #app{padding:0;background:none}
+body.is-admin .paper{width:auto;max-width:960px;margin:0 auto;padding:24px 20px 64px;background:none;border:0;box-shadow:none;color:inherit;font-family:inherit}
+body.is-admin .paper::before,body.is-admin .paper::after{display:none}
+body.is-admin .overline{display:none}
+body.is-admin .admin-bar{display:flex;align-items:center;gap:12px}
+body.is-admin .admin-bar h1{margin:0}
+body.is-admin .admin-bar #admin-logout{margin-left:auto}
+body.is-admin h1{font-size:24px;font-weight:700;line-height:1.3;margin:0 0 16px}
+body.is-admin h2{font-size:20px;font-weight:700;line-height:1.3;margin:0 0 16px}
+body.is-admin h3{font-size:18px;font-weight:700;line-height:1.4;margin:0 0 12px}
+body.is-admin .admin-role,body.is-admin .badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#e2e5ea;color:#3b424c;font-size:14px;font-weight:600;white-space:nowrap}
+body.is-admin .badge.good{background:#d9f2e1;color:#11603a}
+body.is-admin .badge.bad{background:#fde0dd;color:#96211a}
+body.is-admin label{display:block;margin:0;color:#3b424c;font-size:15px;font-weight:600}
+body.is-admin :is(input,select,textarea){width:100%;min-height:48px;margin:6px 0 0;padding:10px 12px;border:1px solid #aab1bc;border-radius:8px;background:#fff;color:#1a1d21;font-size:17px;font-weight:400;line-height:1.5}
+body.is-admin input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0}
+body.is-admin :is(input,select,textarea,button,summary):focus-visible{outline:3px solid #1f5fd0;outline-offset:1px}
+body.is-admin .button{min-height:48px;margin:0;padding:10px 20px;border:1px solid #1f5fd0;border-radius:8px;background:#1f5fd0;color:#fff;font-size:16px;font-weight:700;line-height:1.3;box-shadow:none}
+body.is-admin .button,body.is-admin .admin-tabs .button{font-family:inherit!important}
+body.is-admin .button.small{min-height:44px;padding:8px 16px}
+body.is-admin .button.outline{border-color:#aab1bc;background:#fff;color:#1a1d21}
+body.is-admin .button:hover{filter:brightness(.95)}
+body.is-admin .admin-tabs{display:flex;flex-wrap:nowrap;gap:4px;margin:20px 0 24px;overflow-x:auto;border-bottom:1px solid #cfd4db}
+body.is-admin .admin-tabs .button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#5a626e;padding:10px 14px}
+body.is-admin .admin-tabs .button[aria-current=true]{border-bottom-color:#1f5fd0;color:#1f5fd0}
+body.is-admin .booth-result,body.is-admin .show-item,body.is-admin .setting-group,body.is-admin .table-scroll,body.is-admin #reservation-search,body.is-admin .booth-show{margin:0 0 16px;padding:20px;border:1px solid #d8dce2;border-radius:12px;background:#fff}
+body.is-admin .booth-show{padding:16px 20px}
+body.is-admin #reservation-search{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+body.is-admin #reservation-search input{font-size:22px;font-weight:600}
+body.is-admin .booth-result h3{font-size:22px}
+body.is-admin .booth-id{margin:0;font-size:17px}
+body.is-admin .booth-count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+body.is-admin .booth-count div{display:block;padding:12px;border:0;border-radius:8px;background:#f3f4f6;text-align:center}
+body.is-admin .booth-count dt{color:#5a626e;font-size:14px;font-weight:600}
+body.is-admin .booth-count dd{margin:0;color:#1a1d21;font-size:28px;font-weight:700;line-height:1.3}
+body.is-admin .booth-count .left{background:#e3edfd}
+body.is-admin .booth-count .left dd{color:#1f5fd0}
+body.is-admin :is(.admit-form,.correct-form){display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin:0;padding:16px 0 0;border:0;border-top:1px solid #e2e5ea}
+body.is-admin .correct-form{grid-template-columns:140px 1fr auto;margin-top:16px}
+body.is-admin .alert-inline{margin:0 0 12px;padding:12px 14px;border-radius:8px;background:#fff0c7;color:#6b4200;font-size:16px;font-weight:700}
+body.is-admin .show-item{padding:0}
+body.is-admin .show-item summary{display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;font-size:17px;list-style:none}
+body.is-admin .show-item summary::-webkit-details-marker{display:none}
+body.is-admin .show-item summary::after{content:"수정";color:#1f5fd0;font-size:15px;font-weight:700}
+body.is-admin .show-item[open] summary::after{content:"접기"}
+body.is-admin .show-item summary strong{flex:1}
+body.is-admin .show-item .show-editor{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0!important;padding:20px;border:0!important;border-top:1px solid #e2e5ea!important;background:none}
+body.is-admin .show-editor>label:nth-of-type(3),body.is-admin .copy-casting{grid-column:1/-1}
+body.is-admin .copy-casting{display:flex;gap:12px;align-items:end;margin:0}
+body.is-admin .show-editor .checkbox{display:flex;align-items:center;gap:10px;font-size:17px}
+body.is-admin .setting-group .setting-form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin:0;padding:14px 0;border:0;border-top:1px solid #e2e5ea}
+body.is-admin .setting-group h3+.setting-form{border-top:0;padding-top:0}
+body.is-admin .button{align-self:end}
+body.is-admin .setting-form>:is(.preview-values,.sms-preview){grid-column:1/-1}
+body.is-admin .sms-preview{margin:0;padding:14px;border:0;border-radius:8px;background:#f3f4f6}
+body.is-admin .sms-preview pre{margin:8px 0;font:inherit;white-space:pre-wrap}
+body.is-admin .table-scroll{padding:0;overflow-x:auto}
+body.is-admin table{width:100%;margin:0;border-collapse:collapse;font-size:16px}
+body.is-admin :is(th,td){padding:12px 16px;border:0;border-bottom:1px solid #e2e5ea;text-align:left;vertical-align:middle;white-space:nowrap}
+body.is-admin th{background:#f8f9fa;color:#5a626e;font-size:14px;font-weight:600}
+body.is-admin #notice{position:sticky;top:12px;z-index:5;max-width:920px;margin:12px auto;padding:14px 16px;border:0;border-radius:8px;font-size:16px;font-weight:700}
+body.is-admin #notice.success{background:#11603a;color:#fff}
+body.is-admin #notice.alert{background:#96211a;color:#fff}
+@media(max-width:600px){
+ body.is-admin .paper{padding:16px 14px 48px}
+ body.is-admin .booth-result,body.is-admin .setting-group,body.is-admin #reservation-search,body.is-admin .booth-show{padding:16px}
+ body.is-admin .admin-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;overflow:visible}
+ body.is-admin .admin-tabs .button{width:100%;border:1px solid #cfd4db;border-radius:8px;background:#fff}
+ body.is-admin .admin-tabs .button[aria-current=true]{border-color:#1f5fd0;background:#1f5fd0;color:#fff}
+ body.is-admin .show-item summary{flex-wrap:wrap;gap:6px 12px;padding:16px}
+ body.is-admin .show-item summary strong{flex:1 0 100%}
+ body.is-admin .show-item summary::after{margin-left:auto}
+ body.is-admin .show-item .show-editor{grid-template-columns:1fr;padding:16px}
+ body.is-admin .show-editor>*{grid-column:1/-1}
+ body.is-admin :is(.admit-form,.correct-form,.setting-form){grid-template-columns:1fr}
+ body.is-admin .copy-casting{flex-direction:column;align-items:stretch}
+}

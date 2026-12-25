@@ -11,6 +11,8 @@
   let staffRole = null;
   let lastSearchKey = "";
   let adminShows = [];
+  let boothShowId = null;
+  let boothRows = null;
   let castShowId = null;
   let turnstileId = null;
   let lastRoute = null;
@@ -405,11 +407,11 @@
       page(soldOut?"전 회차 매진":"예약 준비 중",`<p>${soldOut?"모든 회차가 매진되었습니다.":"지금 예약할 수 있는 회차가 없습니다."}</p>${contactLine()}${back}`,"RESERVATION");return;
     }
     const options=bookable.map(s=>`<option value="${s.id}" ${s.id===selectedShow?"selected":""}>${esc(kst(s.starts_at))} · ${s.slot}회차</option>`).join("");
-    page("공연 예약",`<p>전화번호당 예약은 한 건만 가능합니다.</p>${data.sms_available?"":"<p class='alert-inline'>문자 발송 상한에 도달했습니다. 예약번호를 완료 화면에서 확인해 보관하세요.</p>"}<form id="reserve-form"><label>공연 회차<select name="show_id" required><option value="">회차 선택</option>${options}</select></label><label>휴대전화 번호<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" required></label><label>예약 인원<input name="people" type="number" min="1" max="${data.settings.max_people}" value="1" required></label><label>배우에게 전할 응원의 말 <small>선택 · 최대 500자</small><textarea name="cheer" maxlength="500" rows="4" placeholder="이름·연락처는 적지 말아 주세요."></textarea></label><div class="consent"><strong>개인정보 수집·이용 동의</strong><p>예약과 공연 안내에 필요한 정보만 받습니다.</p><dl class="consent-list"><div><dt>이용 목적</dt><dd>예약 관리, 예약·공연 안내 문자 발송, 공연 당일 입장 확인, 응원의 말 전달</dd></div><div><dt>수집 항목</dt><dd>필수: 휴대전화 번호, 예약 인원, 공연 회차<br>선택: 응원의 말</dd></div><div><dt>보유 기간</dt><dd>${esc(kst(data.settings.purge_after))}까지 보관한 뒤 예약 시스템에서 삭제합니다. 시스템 백업과 문자 발송 기록은 각 서비스의 보관 기간이 지나면 삭제됩니다.</dd></div><div><dt>동의 거부</dt><dd>동의를 거부하실 수 있으나, 동의하지 않으면 예약할 수 없습니다.</dd></div></dl><label class="checkbox"><input type="checkbox" name="consent" required> <span>개인정보 수집·이용에 동의합니다. (필수)</span></label></div><div id="turnstile"></div><button class="button" type="submit">예약 확정하기</button></form>`,"RESERVATION");
+    page("공연 예약",`<p>전화번호 하나로 회차마다 한 건씩 예약할 수 있습니다.</p>${data.sms_available?"":"<p class='alert-inline'>문자 발송 상한에 도달했습니다. 예약번호를 완료 화면에서 확인해 보관하세요.</p>"}<form id="reserve-form"><label>공연 회차<select name="show_id" required><option value="">회차 선택</option>${options}</select></label><label>휴대전화 번호<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" required></label><label>예약 인원<input name="people" type="number" min="1" max="${data.settings.max_people}" value="1" required></label><label>배우에게 전할 응원의 말 <small>선택 · 최대 500자</small><textarea name="cheer" maxlength="500" rows="4" placeholder="이름·연락처는 적지 말아 주세요."></textarea></label><div class="consent"><strong>개인정보 수집·이용 동의</strong><p>예약과 공연 안내에 필요한 정보만 받습니다.</p><dl class="consent-list"><div><dt>이용 목적</dt><dd>예약 관리, 예약·공연 안내 문자 발송, 공연 당일 입장 확인, 응원의 말 전달</dd></div><div><dt>수집 항목</dt><dd>필수: 휴대전화 번호, 예약 인원, 공연 회차<br>선택: 응원의 말</dd></div><div><dt>보유 기간</dt><dd>${esc(kst(data.settings.purge_after))}까지 보관한 뒤 예약 시스템에서 삭제합니다. 시스템 백업과 문자 발송 기록은 각 서비스의 보관 기간이 지나면 삭제됩니다.</dd></div><div><dt>동의 거부</dt><dd>동의를 거부하실 수 있으나, 동의하지 않으면 예약할 수 없습니다.</dd></div></dl><label class="checkbox"><input type="checkbox" name="consent" required> <span>개인정보 수집·이용에 동의합니다. (필수)</span></label></div><div id="turnstile"></div><button class="button" type="submit">예약 확정하기</button></form>`,"RESERVATION");
     mountTurnstile();
   }
   function ticket(result) {
-    shell(`<section class="ticket"><p class="overline">RESERVATION CONFIRMED</p><h1>예약이 완료되었습니다.</h1><p>예약번호를 보관하세요. 문자 발송 결과와 관계없이 예약은 완료되었습니다.</p><div class="ticket-code">${esc(result.code)}</div><dl><div><dt>공연일시</dt><dd>${esc(kst(result.starts_at))}</dd></div><div><dt>장소</dt><dd>${esc(result.venue)}</dd></div><div><dt>예약 인원</dt><dd>${result.people}명</dd></div></dl>${data&&!data.sms_available?"<p>지금은 문자 인증을 이용할 수 없어 온라인 예약 확인이 어렵습니다.</p>":'<p><a class="button outline" href="#lookup">내 예약 확인</a></p>'}${contactLine()}</section>`);
+    shell(`<section class="ticket"><p class="overline">RESERVATION CONFIRMED</p><h1>예약이 완료되었습니다.</h1><p>예약번호를 보관하세요. 문자 발송 결과와 관계없이 예약은 완료되었습니다.</p><div class="ticket-code">${esc(result.code)}</div><dl><div><dt>공연일시</dt><dd>${esc(kst(result.starts_at))}</dd></div><div><dt>장소</dt><dd>${esc(result.venue)}</dd></div><div><dt>예약 인원</dt><dd>${result.people}명</dd></div></dl>${data&&!data.sms_available?"<p>지금은 문자 인증을 이용할 수 없어 온라인 예약 확인이 어렵습니다.</p>":'<p><a class="button outline" href="#lookup">내 예약 확인</a></p>'}${Date.now()<BOOKING_DEADLINE?'<p><a class="text-link" href="#schedule">다른 회차도 예약하기</a></p>':""}${contactLine()}</section>`);
   }
   function cancelled() {
     page("예약이 취소되었습니다.",Date.now()<BOOKING_DEADLINE?'<p>다른 회차로 다시 예약하실 수 있습니다.</p><p><a class="button outline" href="#schedule">다른 회차 보기</a></p>':"<p>온라인 예약이 마감되어 새로 예약하실 수는 없습니다.</p>","RESERVATION");
@@ -428,9 +430,15 @@
   }
   async function manage() {
     if (!ticketToken) { location.hash="#lookup";return; }
-    const {reservation:r}=await api("manage",{},ticketToken);
-    const opts=data.shows.filter(s=>s.booking_open&&s.starts_at&&s.id!==r.show_id&&s.booked+r.people<=s.capacity).map(s=>`<option value="${s.id}">${esc(kst(s.starts_at))}</option>`).join("");
-    shell(`<section class="ticket"><p class="overline">YOUR TICKET</p><h1>내 예약</h1><div class="ticket-code">${esc(r.code)}</div><dl><div><dt>공연일시</dt><dd>${esc(kst(r.starts_at))}</dd></div><div><dt>예약 인원</dt><dd>${r.people}명</dd></div><div><dt>입장 완료</dt><dd>${r.admitted}명</dd></div><div><dt>장소</dt><dd>${esc(data.settings.venue)}</dd></div></dl></section>${r.status==="active"?`<section class="paper manage"><h2>예약 관리</h2>${Date.now()<BOOKING_DEADLINE&&!r.admitted?(opts?`<form id="change-form"><label>변경할 회차<select name="show_id" required><option value="">회차 선택</option>${opts}</select></label><button class="button">회차 변경</button></form>`:"<p>지금 변경할 수 있는 다른 회차가 없습니다.</p>"):"<p>회차 변경이 마감되었습니다.</p>"}${!r.admitted?`<form id="cancel-form"><button class="text-danger">예약 취소</button></form>`:""}</section>`:""}`);
+    const {reservations}=await api("manage",{},ticketToken);
+    if (!reservations.length) {page("내 예약",'<p>유효한 예약이 없습니다.</p><p><a class="button outline" href="#schedule">공연 일정 보기</a></p>',"YOUR TICKET");return;}
+    const held=new Set(reservations.map(r=>r.show_id)),open=Date.now()<BOOKING_DEADLINE;
+    const card=r=> {
+      const opts=data.shows.filter(s=>s.booking_open&&s.starts_at&&!held.has(s.id)&&s.booked+r.people<=s.capacity).map(s=>`<option value="${s.id}">${esc(kst(s.starts_at))}</option>`).join("");
+      const change=open&&!r.admitted?(opts?`<form class="change-form" data-code="${esc(r.code)}"><label>변경할 회차<select name="show_id" required><option value="">회차 선택</option>${opts}</select></label><button class="button">회차 변경</button></form>`:"<p>지금 변경할 수 있는 다른 회차가 없습니다.</p>"):`<p>${r.admitted?"입장한 예약은 변경할 수 없습니다.":"회차 변경이 마감되었습니다."}</p>`;
+      return `<section class="ticket"><div class="ticket-code">${esc(r.code)}</div><dl><div><dt>공연일시</dt><dd>${esc(kst(r.starts_at))}</dd></div><div><dt>예약 인원</dt><dd>${r.people}명</dd></div><div><dt>입장 완료</dt><dd>${r.admitted}명</dd></div><div><dt>장소</dt><dd>${esc(data.settings.venue)}</dd></div></dl></section><section class="paper manage"><h2>예약 관리</h2>${change}${!r.admitted?`<form class="cancel-form" data-code="${esc(r.code)}" data-when="${esc(kst(r.starts_at))}"><button class="text-danger">예약 취소</button></form>`:""}</section>`;
+    };
+    shell(`<section class="paper manage-head"><p class="overline">YOUR TICKET</p><h1>내 예약</h1>${reservations.length>1?`<p>예약 ${reservations.length}건이 있습니다. 예약번호는 회차마다 다릅니다.</p>`:""}</section>${reservations.map(card).join("")}`);
   }
   async function authLogin(email,password) {
     const r=await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:cfg.anonKey,"content-type":"application/json"},body:JSON.stringify({email,password})});
@@ -454,8 +462,17 @@
     if (!access) {page("운영 로그인",`<form id="admin-login"><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label><button class="button">로그인</button></form>`,"STAFF");return;}
     const staff=await api("staff",{},access);
     staffRole=staff.role;
-    shell(`<section class="paper admin-wide"><p class="overline">STAFF</p><h1>운영</h1><div class="actions"><button class="button outline" data-admin="reservation">예약 검색·입장</button><button class="button outline" data-admin="shows">회차·캐스팅</button>${staffRole==="admin"?`<button class="button outline" data-admin="settings">공연·문자 설정</button><button class="button outline" data-admin="messages">문자 현황</button>`:""}<button class="button outline" id="admin-logout">로그아웃</button></div><div id="admin-content"></div></section>`);
+    const tabs=[["reservation","예약 검색·입장"],["shows","회차·캐스팅"],...(staffRole==="admin"?[["settings","공연·문자 설정"],["messages","문자 현황"]]:[])];
+    shell(`<section class="paper admin-wide"><div class="admin-bar"><h1>운영</h1><span class="admin-role">${staffRole==="admin"?"관리자":"티켓부스"}</span><button class="button outline small" id="admin-logout">로그아웃</button></div><div class="actions admin-tabs">${tabs.map(([key,label])=>`<button class="button outline" data-admin="${key}">${label}</button>`).join("")}</div><div id="admin-content"></div></section>`);
+    await adminView("reservation");
   }
+  const STATUS_LABEL={active:"유효",cancelled:"취소됨"};
+  const SMS_KIND={otp:"인증번호",confirm:"예약 확정",change:"회차 변경",reminder:"전날 안내"};
+  const SMS_STATE={pending:"대기",sending:"발송 중",accepted:"업체 접수",delivered:"수신 완료",failed:"실패",unknown:"결과 미확인",capped:"한도 도달",cancelled:"취소됨"};
+  const TIME_SETTINGS=["last_end","purge_after"];
+  // datetime-local has no time zone, so these fields always show and save Korean time.
+  function kstInput(iso) { return iso?new Date(Date.parse(iso)+9*3600000).toISOString().slice(0,16):""; }
+  function fromKstInput(value) { return `${value.slice(0,16)}:00+09:00`; }
   function adminTarget(html) { document.getElementById("admin-content").innerHTML=html; }
   function settingForm(key,label,settings) {
     const template=key.endsWith("_template");
@@ -464,7 +481,8 @@
       "입장안내":settings.entry_info||"입장 안내","예약확인URL":`${location.origin}/#lookup`,
       "문의전화":settings.contact||"01012345678"};
     const input=template?`<textarea name="value" rows="6" required>${esc(settings[key])}</textarea>`:
-      `<input name="value" value="${esc(settings[key]||"")}" required>`;
+      TIME_SETTINGS.includes(key)?`<input name="value" type="datetime-local" value="${kstInput(settings[key])}" required>`:
+      `<input name="value" value="${esc(settings[key]??"")}" required>`;
     const preview=template?`<div class="preview-values">${Object.entries(sample).map(([token,value])=>
       `<label data-token-wrap="${esc(token)}">${esc(token)}<input data-token="${esc(token)}" value="${esc(value)}"></label>`).join("")}</div><div class="sms-preview"><strong>최종 문자 미리보기</strong><pre></pre><small></small></div>`:"";
     return `<form class="setting-form" data-key="${key}"><label>${label}${input}</label>${preview}<button class="button small">저장</button></form>`;
@@ -485,30 +503,56 @@
     const cast=(s.casting||[]).map(x=>`${x.role} | ${x.actor}`).join("\n");
     const options=shows.filter(other=>other.id!==s.id).map(other=>
       `<option value="${other.id}">${esc(other.day)} · ${other.slot}회차</option>`).join("");
-    return `<form class="show-editor" data-id="${s.id}"><h3>${esc(s.day)} · ${s.slot}회차</h3><label>시작 시각<input name="starts_at" value="${esc(s.starts_at||"")}" placeholder="2027-02-27T14:00:00+09:00" required></label><label>정원<input name="capacity" type="number" min="1" value="${s.capacity}" required></label><label>캐스팅 (배역 | 배우)<textarea name="casting" rows="4">${esc(cast)}</textarea></label><div class="copy-casting"><select name="copy_source" aria-label="캐스팅을 복사할 회차"><option value="">다른 회차 선택</option>${options}</select><button type="button" class="button outline small" data-copy-casting>캐스팅 가져오기</button></div><label class="checkbox"><input name="booking_open" type="checkbox" ${s.booking_open?"checked":""}> 예약 가능</label><button class="button small">저장</button></form>`;
+    return `<details class="show-item" data-show="${s.id}"><summary><strong>${esc(kst(s.starts_at))} · ${s.slot}회차</strong><span>예약 ${s.booked} / ${s.capacity}명</span><span class="badge ${s.booking_open?"good":""}">${s.booking_open?"예약 열림":"예약 닫힘"}</span></summary><form class="show-editor" data-id="${s.id}"><label>시작 시각 (한국 시각)<input name="starts_at" type="datetime-local" value="${kstInput(s.starts_at)}" required></label><label>정원<input name="capacity" type="number" min="1" value="${s.capacity}" required></label><label>캐스팅 (배역 | 배우)<textarea name="casting" rows="12">${esc(cast)}</textarea></label><div class="copy-casting"><select name="copy_source" aria-label="캐스팅을 복사할 회차"><option value="">다른 회차 선택</option>${options}</select><button type="button" class="button outline small" data-copy-casting>캐스팅 가져오기</button></div><label class="checkbox"><input name="booking_open" type="checkbox" ${s.booking_open?"checked":""}> 예약 가능</label><button class="button small">저장</button></form></details>`;
   }
   async function adminView(kind) {
+    document.querySelectorAll("[data-admin]").forEach(tab=>tab.setAttribute("aria-current",String(tab.dataset.admin===kind)));
     // The search screen has nothing to load yet; the server refuses a lookup without a phone or booking number.
     if (kind==="reservation") {
-      adminTarget(`<h2>예약 검색·입장</h2><form id="reservation-search"><label>전화번호 또는 예약번호<input name="key" required></label><button class="button">검색</button></form><div id="reservation-results"></div>`);
+      boothRows=null;
+      adminTarget(`<h2>예약 검색·입장</h2>${boothShowPicker()}<form id="reservation-search"><label>전화번호 또는 예약번호<input name="key" required></label><button class="button">검색</button></form><div id="reservation-results"></div>`);
       return;
     }
     const token=await adminToken();
     const result=await api("admin-data",{kind},token);
     if (kind==="settings") {
       const s=result.settings,b=result.budget;
-      const labels={title:"공연명",intro:"소개",venue:"장소",entry_info:"입장 안내",contact:"문의 전화",running_minutes:"러닝타임 (분, 인터미션 포함)",max_people:"건당 최대 인원",last_end:"마지막 공연 종료 시각 (시간대 포함)",purge_after:"운영 DB 개인정보 파기 시각 (시간대 포함)",reminder_hour:"리마인드 시각 (0~23시)",sms_total_limit:"전체 문자 최대 건수",sms_daily_limit:"하루 문자 최대 건수",confirm_template:"예약 확정 문자",change_template:"회차 변경 문자",reminder_template:"전날 안내 문자"};
-      adminTarget(`<h2>공연·문자 설정</h2><p>발송 시도 전체 ${b.total}/${b.total_limit}건 · 오늘 ${b.daily}/${b.daily_limit}건. 0은 발송 중지입니다.</p>${Object.entries(labels).map(([key,label])=>settingForm(key,label,s)).join("")}`);
+      const labels={title:"공연명",intro:"소개",venue:"장소",entry_info:"입장 안내",contact:"문의 전화",running_minutes:"러닝타임 (분, 인터미션 포함)",max_people:"건당 최대 인원",last_end:"마지막 공연 종료 시각 (한국 시각)",purge_after:"운영 DB 개인정보 파기 시각 (한국 시각)",reminder_hour:"리마인드 시각 (0~23시)",sms_total_limit:"전체 문자 최대 건수",sms_daily_limit:"하루 문자 최대 건수",confirm_template:"예약 확정 문자",change_template:"회차 변경 문자",reminder_template:"전날 안내 문자"};
+      const groups=[["공연 정보",["title","intro","venue","entry_info","contact","running_minutes"]],["예약과 개인정보",["max_people","last_end","purge_after"]],["문자 발송",["reminder_hour","sms_total_limit","sms_daily_limit"]],["문자 내용",["confirm_template","change_template","reminder_template"]]];
+      adminTarget(`<h2>공연·문자 설정</h2><p>발송 시도 전체 ${b.total}/${b.total_limit}건 · 오늘 ${b.daily}/${b.daily_limit}건. 0은 발송 중지입니다.</p>${groups.map(([title,keys])=>`<section class="setting-group"><h3>${title}</h3>${keys.map(key=>settingForm(key,labels[key],s)).join("")}</section>`).join("")}`);
       document.querySelectorAll(".setting-form").forEach(updateTemplatePreview);
     } else if (kind==="shows") {
       adminShows=result.shows;
       adminTarget(`<h2>회차·캐스팅</h2>${result.shows.map(s=>showEditor(s,result.shows)).join("")}`);
     } else if (kind==="messages") {
-      adminTarget(`<h2>문자 현황</h2><p>접수는 최종 수신을 뜻하지 않습니다. 결과 미확인 건은 자동 재요청하지 않습니다.</p><table><thead><tr><th>유형</th><th>상태</th><th>요청 시각</th><th>업체 접수 ID</th><th>처리</th></tr></thead><tbody>${result.jobs.map(j=>`<tr><td>${esc(j.kind)}</td><td>${esc(j.state)}</td><td>${esc(j.created_at)}</td><td>${esc(j.provider_id||j.error)}</td><td>${(j.state==="failed"||j.state==="capped")&&j.kind!=="otp"?`<button class="button small" data-retry="${esc(j.id)}">재요청</button>`:""}</td></tr>`).join("")}</tbody></table>`);
+      adminTarget(`<h2>문자 현황</h2><p>접수는 최종 수신을 뜻하지 않습니다. 결과 미확인 건은 자동 재요청하지 않습니다.</p><div class="table-scroll"><table><thead><tr><th>유형</th><th>상태</th><th>요청 시각</th><th>업체 접수 ID</th><th>처리</th></tr></thead><tbody>${result.jobs.map(j=>`<tr><td>${esc(SMS_KIND[j.kind]||j.kind)}</td><td><span class="badge ${["accepted","delivered"].includes(j.state)?"good":["failed","capped","unknown"].includes(j.state)?"bad":""}">${esc(SMS_STATE[j.state]||j.state)}</span></td><td>${esc(kst(j.created_at))}</td><td>${esc(j.provider_id||j.error)}</td><td>${(j.state==="failed"||j.state==="capped")&&j.kind!=="otp"?`<button class="button small" data-retry="${esc(j.id)}">재요청</button>`:""}</td></tr>`).join("")}</tbody></table></div>`);
     }
   }
+  function kstDay(value) { return new Date(value+9*3600000).toISOString().slice(0,10); }
+  // The show staff are letting in: today's first show that has not finished yet, unless staff pick another.
+  function currentBoothShow() {
+    const today=data.shows.filter(s=>s.starts_at&&s.day===kstDay(Date.now()));
+    const picked=today.find(s=>s.id===boothShowId);
+    return picked||today.find(s=>Date.parse(s.starts_at)+data.settings.running_minutes*60000>Date.now())||today.at(-1)||null;
+  }
+  function boothShowPicker() {
+    const today=data.shows.filter(s=>s.starts_at&&s.day===kstDay(Date.now())),now=currentBoothShow();
+    if (!now) return `<p class="muted">오늘은 공연이 없습니다. 입장 처리는 공연 당일에만 할 수 있습니다.</p>`;
+    return `<label class="booth-show">지금 입장 중인 회차<select id="booth-show">${today.map(s=>`<option value="${s.id}" ${s.id===now.id?"selected":""}>${esc(kst(s.starts_at))} · ${s.slot}회차</option>`).join("")}</select></label>`;
+  }
   function reservationResults(rows) {
-    document.getElementById("reservation-results").innerHTML=rows.length?rows.map(r=>`<div class="booth-result"><h3>예약번호 ${esc(r.code)}</h3><p>${esc(r.phone)} · ${esc(kst(data.shows.find(s=>s.id===r.show_id)?.starts_at))} · ${r.people}명 · ${esc(r.status)}</p><p>입장 ${r.admitted}/${r.people}명</p>${staffRole==="admin"&&r.cheer?`<p>응원의 말: ${esc(r.cheer)}</p>`:""}${r.status==="active"&&r.admitted<r.people?`<form class="admit-form" data-id="${r.id}"><label>이번 입장 인원<input name="count" type="number" min="1" max="${r.people-r.admitted}" required></label><button class="button small">입장 처리</button></form>`:""}${staffRole==="admin"&&r.status==="active"?`<form class="correct-form" data-id="${r.id}"><label>입장 인원 정정<input name="total" type="number" min="0" max="${r.people}" value="${r.admitted}" required></label><label>정정 사유<input name="note" required></label><button class="button small outline">정정 기록</button></form>`:""}</div>`).join(""):"<p>예약을 찾지 못했습니다.</p>";
+    boothRows=rows;
+    const now=currentBoothShow();
+    const show=r=>data.shows.find(s=>s.id===r.show_id);
+    const rank=r=>(r.status==="active"?0:10)+(now&&r.show_id===now.id?0:1);
+    const card=r=> {
+      const s=show(r),active=r.status==="active",today=s?.day===kstDay(Date.now()),match=now&&r.show_id===now.id;
+      const other=active&&r.admitted<r.people&&!match;
+      const warning=!other?"":today?`<p class="alert-inline">지금 입장 중인 회차가 아닙니다. ${esc(kst(s.starts_at))} ${s.slot}회차 예약입니다.</p>`:`<p class="alert-inline">오늘 공연 예약이 아닙니다. ${esc(kst(s?.starts_at))} 예약입니다.</p>`;
+      const admit=active&&today&&r.admitted<r.people?`<form class="admit-form" data-id="${r.id}" ${match?"":`data-other="${esc(kst(s.starts_at))} ${s.slot}회차"`}><label>이번 입장 인원<input name="count" type="number" min="1" max="${r.people-r.admitted}" required></label><button class="button small">입장 처리</button></form>`:"";
+      return `<div class="booth-result"><h3>${esc(kst(s?.starts_at))} · ${s?.slot||""}회차</h3>${warning}<p class="booth-id">예약번호 <strong>${esc(r.code)}</strong> · ${esc(r.phone.replace(/^(\d{3})(\d{4})(\d{4})$/,"$1-$2-$3"))} <span class="badge ${active?"good":"bad"}">${esc(STATUS_LABEL[r.status]||r.status)}</span></p><dl class="booth-count"><div><dt>예약</dt><dd>${r.people}명</dd></div><div><dt>입장</dt><dd>${r.admitted}명</dd></div><div class="left"><dt>남음</dt><dd>${active?r.people-r.admitted:0}명</dd></div></dl>${staffRole==="admin"&&r.cheer?`<p>응원의 말: ${esc(r.cheer)}</p>`:""}${admit}${staffRole==="admin"&&active?`<form class="correct-form" data-id="${r.id}"><label>입장 인원 정정<input name="total" type="number" min="0" max="${r.people}" value="${r.admitted}" required></label><label>정정 사유<input name="note" required></label><button class="button small outline">정정 기록</button></form>`:""}</div>`;
+    };
+    document.getElementById("reservation-results").innerHTML=rows.length?[...rows].sort((a,b)=>rank(a)-rank(b)||a.show_id-b.show_id).map(card).join(""):"<p>예약을 찾지 못했습니다.</p>";
   }
   async function render() {
     await renderRoute();
@@ -525,6 +569,7 @@
       const hash=currentHash();
       if (!["home","schedule","cast","story"].includes(hash)) closeIntro();
       document.body.classList.toggle('is-home',!PAGE_ROUTES.includes(hash));
+      document.body.classList.toggle('is-admin',hash==='admin');
       if (hash==="complete") {
         const receipt=JSON.parse(sessionStorage.getItem("jane_receipt")||"null");
         if (receipt) ticket(receipt); else location.hash="#home";
@@ -556,6 +601,11 @@
     }
     if (e.target.id==="admin-logout") {adminSession=null;staffRole=null;sessionStorage.removeItem("jane_admin_session");render();}
   });
+  document.addEventListener("change", e=> {
+    if (e.target.id!=="booth-show") return;
+    boothShowId=Number(e.target.value);
+    if (boothRows) reservationResults(boothRows);
+  });
   document.addEventListener("input", e=> {
     const form=e.target.closest(".setting-form");
     if (form) updateTemplatePreview(form);
@@ -580,22 +630,27 @@
         const result=await api("lookup-verify",{challenge_id:challengeId,code:values.code});
         ticketToken=result.access_token;sessionStorage.setItem("jane_ticket_token",ticketToken);
         sessionStorage.removeItem("jane_challenge_id");challengeId=null;location.hash="#manage";
-      } else if (form.id==="change-form") {
-        await api("change",{show_id:Number(values.show_id)},ticketToken);await refresh();await manage();notice("회차를 변경했습니다.");
-      } else if (form.id==="cancel-form") {
-        if(!confirm("예약을 취소하시겠습니까?")) return;
-        await api("cancel",{},ticketToken);ticketToken="";sessionStorage.removeItem("jane_ticket_token");await refresh().catch(()=>{});location.hash="#cancelled";
+      } else if (form.classList.contains("change-form")) {
+        await api("change",{code:form.dataset.code,show_id:Number(values.show_id)},ticketToken);await refresh();await manage();notice("회차를 변경했습니다.");
+      } else if (form.classList.contains("cancel-form")) {
+        if(!confirm(`${form.dataset.when} 예약을 취소하시겠습니까?`)) return;
+        await api("cancel",{code:form.dataset.code},ticketToken);await refresh().catch(()=>{});
+        if (app.querySelectorAll(".cancel-form").length>1||app.querySelectorAll(".ticket").length>1) {await manage();notice(`${form.dataset.when} 예약을 취소했습니다.`);}
+        else {ticketToken="";sessionStorage.removeItem("jane_ticket_token");location.hash="#cancelled";}
       } else if (form.id==="admin-login") {await authLogin(values.email,values.password);await admin();}
-      else if (form.classList.contains("setting-form")) {await api("admin-setting",{key:form.dataset.key,value:values.value},await adminToken());await adminView("settings");notice("저장했습니다.");}
+      else if (form.classList.contains("setting-form")) {await api("admin-setting",{key:form.dataset.key,value:TIME_SETTINGS.includes(form.dataset.key)?fromKstInput(values.value):values.value},await adminToken());await adminView("settings");notice("저장했습니다.");}
       else if (form.classList.contains("show-editor")) {
         const casting=String(values.casting||"").split("\n").filter(x=>x.trim()).map(x=>{const [role,...actor]=x.split("|");return {role:role.trim(),actor:actor.join("|").trim()};});
-        await api("admin-show",{id:Number(form.dataset.id),starts_at:values.starts_at,capacity:Number(values.capacity),booking_open:form.elements.booking_open.checked,casting},await adminToken());
-        await refresh();notice("회차를 저장했습니다.");
+        await api("admin-show",{id:Number(form.dataset.id),starts_at:fromKstInput(values.starts_at),capacity:Number(values.capacity),booking_open:form.elements.booking_open.checked,casting},await adminToken());
+        await refresh();await adminView("shows");
+        document.querySelector(`.show-item[data-show="${form.dataset.id}"]`)?.setAttribute("open","");
+        notice("회차를 저장했습니다.");
       } else if (form.id==="reservation-search") {
         lastSearchKey=values.key;
         const result=await api("admin-data",{kind:"reservation",key:lastSearchKey},await adminToken());reservationResults(result.reservations);
       } else if (form.classList.contains("admit-form") || form.classList.contains("correct-form")) {
         const correction=form.classList.contains("correct-form");
+        if (form.dataset.other&&!confirm(`다른 회차 예약입니다.\n${form.dataset.other} 관객을 지금 입장 처리할까요?`)) return;
         await api(correction?"admin-correct":"admin-admit",{id:form.dataset.id,count:Number(values.count),total:Number(values.total),note:values.note},await adminToken());
         if (lastSearchKey) {
           const result=await api("admin-data",{kind:"reservation",key:lastSearchKey},await adminToken());
@@ -605,8 +660,9 @@
       }
     } catch (err) {
       if (["reserve-form","lookup-form"].includes(form.id)) resetTurnstile();
-      if (["change-form","cancel-form"].includes(form.id)&&err.status===401) sessionExpired();
-      else if (["reserve-form","lookup-form","verify-form","change-form","cancel-form"].includes(form.id)) formError(form,err.message);
+      const own=form.classList.contains("change-form")||form.classList.contains("cancel-form");
+      if (own&&err.status===401) sessionExpired();
+      else if (own||["reserve-form","lookup-form","verify-form"].includes(form.id)) formError(form,err.message);
       else notice(err.message,true);
     }
     finally {if(submit)submit.disabled=false;}
