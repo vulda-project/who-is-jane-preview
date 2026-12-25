@@ -35,9 +35,13 @@
   window.addEventListener('resize', updateHomeHeader);
   new MutationObserver(updateHomeHeader).observe(document.getElementById('app'), {childList:true,subtree:true});
   const tripleRoles = ["안중근", "이토", "설희", "링링", "유동하"];
-  const tripleTeams = [];
+  const tripleTeams = [
+    ["최승순", "김철호", "안선화", "김채경", "이성훈"],
+    ["손용진", "조덕호", "임인영", "안영애", "오규환"],
+    ["김태수", "이승도", "홍수현", "김정", "추진호"],
+  ];
   const doubleRoles = ["조도선", "우덕순"];
-  const doublePairs = [];
+  const doublePairs = [["윤한상", "최창순"], ["이해인", "박성진"]];
   const castNames = (roles, groups, role) => groups.map(group => group[roles.indexOf(role)]).join(" · ");
   const castBoard = [
     {role:"안중근",actors:castNames(tripleRoles,tripleTeams,"안중근"),x:"0%",y:"0%",asset:"cast-concepts.jpg"},
@@ -47,17 +51,17 @@
     {role:"유동하",actors:castNames(tripleRoles,tripleTeams,"유동하"),x:"25%",y:"0%",asset:"cast-ensemble.jpg"},
     {role:"조도선",actors:castNames(doubleRoles,doublePairs,"조도선"),x:"0%",y:"0%",asset:"cast-ensemble.jpg"},
     {role:"우덕순",actors:castNames(doubleRoles,doublePairs,"우덕순"),x:"50%",y:"100%",asset:"cast-concepts.jpg"},
-    {role:"왕웨이",actors:"",x:"50%",y:"0%",asset:"cast-ensemble.jpg"},
-    {role:"와다",actors:"",x:"75%",y:"0%",asset:"cast-ensemble.jpg"},
+    {role:"왕웨이",actors:"김성훈 · 김승환",x:"50%",y:"0%",asset:"cast-ensemble.jpg"},
+    {role:"와다",actors:"오명석 · 백용수",x:"75%",y:"0%",asset:"cast-ensemble.jpg"},
     {role:"외무대신",actors:"이상훈",x:"100%",y:"0%",asset:"cast-ensemble.jpg"},
-    {role:"조마리아",actors:"",x:"100%",y:"100%",asset:"cast-concepts.jpg"},
+    {role:"조마리아",actors:"박근영 · 이은희",x:"100%",y:"100%",asset:"cast-concepts.jpg"},
     {role:"김내관",actors:"김태연",x:"0%",y:"50%",asset:"cast-ensemble.jpg"},
     {role:"최재형",actors:"임호준",x:"25%",y:"50%",asset:"cast-ensemble.jpg"},
-    {role:"주인 게이샤",actors:"",x:"100%",y:"100%",asset:"cast-ensemble.jpg"},
+    {role:"주인 게이샤",actors:"오수연 · 신진욱",x:"100%",y:"100%",asset:"cast-ensemble.jpg"},
   ];
   const maleEnsemble = ["이석진","정이석","장영준","서성종"], femaleEnsemble = ["김지원","정혜영","신서현"];
   const fixedEnsemble = [...maleEnsemble,...femaleEnsemble];
-  // Temporary illustrations until each actor's photo arrives; women's roles decide which set a resting actor uses.
+  // Temporary illustrations until each actor's photo arrives; women's roles decide which set an actor uses.
   const femaleRoles = ["설희","링링","조마리아","주인 게이샤"];
   const maleArt = [["50%","50%"],["75%","50%"],["100%","50%"]], femaleArt = [["0%","100%"],["25%","100%"],["50%","100%"],["75%","100%"]];
   const singer = "이성수";
@@ -175,17 +179,14 @@
   }
   // Roles played by different actors on different days, or whose actors are not announced yet.
   function isShared(c) { return !c.actors || c.actors.includes(" · "); }
-  // Actors resting from their own role join the ensemble. A list entered for the show replaces this rule.
+  // The seven fixed members perform every time; actors resting from their own role are entered per show as "앙상블",
+  // because some of them work as stage crew that day instead.
   function ensembleFor(show) {
-    const entered=assignedActors(show,"앙상블");
-    if (entered.length) return {names:entered,complete:true};
-    const shared=castBoard.filter(isShared), decided=shared.filter(c=>assignedActors(show,c.role).length);
-    const onStage=new Set((show.casting||[]).map(x=>x.actor));
-    const resting=decided.flatMap(c=>c.actors.split(" · ")).filter(name=>name&&!onStage.has(name));
-    return {names:[...new Set([...fixedEnsemble,...resting])].filter(name=>!onStage.has(name)),complete:decided.length===shared.length};
+    const inRole=new Set((show.casting||[]).filter(x=>roleName(x.role)!=="앙상블").map(x=>x.actor));
+    return [...new Set([...fixedEnsemble,...assignedActors(show,"앙상블")])].filter(name=>!inRole.has(name));
   }
   function renderEnsemble(show) {
-    const {names,complete}=ensembleFor(show), singers=assignedActors(show,"싱어");
+    const names=ensembleFor(show), singers=assignedActors(show,"싱어");
     const actorsOf=female=>castBoard.filter(c=>femaleRoles.includes(c.role)===female).flatMap(c=>c.actors.split(" · "));
     const women=[...femaleEnsemble,...actorsOf(true)], men=[...maleEnsemble,...actorsOf(false)];
     let m=0,w=0;
@@ -193,7 +194,7 @@
       const art=women.includes(name)?femaleArt[w++%femaleArt.length]:men.includes(name)?maleArt[m++%maleArt.length]:null;
       return cardHtml({role:"앙상블",...(art?{x:art[0],y:art[1],asset:"cast-ensemble.jpg"}:{})},name);
     };
-    document.getElementById("cast-ensemble").innerHTML=`<h3 class="cast-ensemble-title">앙상블 · 싱어</h3>${complete?"":'<p class="cast-ensemble-note">회차별 배역이 정해지면 앙상블 배우가 추가됩니다.</p>'}<div class="cast-board">${names.map(card).join("")}${(singers.length?singers:[singer]).map(name=>cardHtml({role:"싱어",x:"50%",y:"50%",asset:"cast-group.jpg"},name)).join("")}</div>`;
+    document.getElementById("cast-ensemble").innerHTML=`<h3 class="cast-ensemble-title">앙상블 · 싱어</h3><div class="cast-board">${names.map(card).join("")}${(singers.length?singers:[singer]).map(name=>cardHtml({role:"싱어",x:"50%",y:"50%",asset:"cast-group.jpg"},name)).join("")}</div>`;
   }
   function castCard(c, show) {
     const assigned=assignedActors(show,c.role);
@@ -216,10 +217,7 @@
     if (!show) return;
     castShowId=show.id;
     document.querySelectorAll('[data-cast-show]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.castShow)===show.id)));
-    const specific=Array.isArray(show.casting)&&show.casting.length>0;
-    document.getElementById('cast-selection-note').textContent=specific?
-      `${kst(show.starts_at)} 회차 출연진입니다.`:
-      `${kst(show.starts_at)} 회차 · 일부 배역의 출연 배우는 추후 공개됩니다.`;
+    document.getElementById('cast-selection-note').textContent=`${kst(show.starts_at)} 회차 출연진입니다.`;
     const state=bookingState(show);
     document.querySelectorAll('.cast-reserve').forEach(box=>{box.innerHTML=state==="예약 가능"?`<button type="button" class="button" data-reserve="${show.id}" aria-label="${esc(kst(show.starts_at))} 회차 예약하기">이 회차 예약하기</button>`:`<span>${state}</span>`;});
     document.getElementById('cast-board').innerHTML=allCastRoles().map(c=>castCard(c,show)).join('');
