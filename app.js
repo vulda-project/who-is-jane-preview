@@ -326,22 +326,27 @@
     openAtTop();
     const overlay=introOverlay;
     const hadFocus=!!introOverlay?.contains(document.activeElement);
+    // The page behind stays hidden and still until the overlay is completely gone, then the photos and title arrive.
+    const startHomeMotion=()=>{
+      document.body.classList.remove('intro-hold');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('home-motion-ready');
+    };
     if (overlay) {
+      let finished=false;
+      const finish=()=>{
+        if (finished) return;
+        finished=true;
+        if (introOverlay===overlay) introOverlay=null;
+        overlay.remove();
+        startHomeMotion();
+      };
       overlay.classList.add('is-exiting');
-      overlay.addEventListener('transitionend',()=>{
-        if (introOverlay===overlay) introOverlay=null;
-        overlay.remove();
-      },{once:true});
-      window.setTimeout(()=>{
-        if (introOverlay===overlay) introOverlay=null;
-        overlay.remove();
-      },1500);
-    }
+      overlay.addEventListener('transitionend',event=>{if (event.target===overlay) finish();});
+      window.setTimeout(finish,1500);
+    } else startHomeMotion();
     introBackground.forEach(element=>{element.inert=false;});
     introBackground=[];
     document.body.classList.remove('intro-playing');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('home-motion-ready');
-
     if (hadFocus) {
       const heading=document.querySelector('.hero-main h1');
       heading?.setAttribute('tabindex','-1');
@@ -362,7 +367,7 @@
     overlay.setAttribute('aria-label','위국헌신 군인본분');
     overlay.innerHTML='<div class="intro-script hero-script" role="img" aria-label="위국헌신 군인본분"><span class="hero-script-fallback">爲國獻身</span><span class="hero-script-fallback">軍人本分</span></div><div class="intro-caption"><p class="intro-reading" aria-label="위국헌신 군인본분"><span aria-hidden="true" data-intro-text="위국헌신 군인본분"></span></p><p class="intro-meaning" aria-label="나라를 위해 몸 바침은 군인의 본분이다."><span aria-hidden="true" data-intro-text="나라를 위해 몸 바침은 군인의 본분이다."></span></p></div><button class="intro-enter" type="button" aria-label="공연 소개 보기" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
     document.body.appendChild(overlay);
-    document.body.classList.add('intro-playing');
+    document.body.classList.add('intro-playing','intro-hold');
     introOverlay=overlay;
     introBackground=[document.querySelector('header'),app,document.querySelector('footer')].filter(Boolean);
     introBackground.forEach(element=>{element.inert=true;});
@@ -482,6 +487,11 @@
     return `<form class="show-editor" data-id="${s.id}"><h3>${esc(s.day)} · ${s.slot}회차</h3><label>시작 시각<input name="starts_at" value="${esc(s.starts_at||"")}" placeholder="2027-02-27T14:00:00+09:00" required></label><label>정원<input name="capacity" type="number" min="1" value="${s.capacity}" required></label><label>캐스팅 (배역 | 배우)<textarea name="casting" rows="4">${esc(cast)}</textarea></label><div class="copy-casting"><select name="copy_source" aria-label="캐스팅을 복사할 회차"><option value="">다른 회차 선택</option>${options}</select><button type="button" class="button outline small" data-copy-casting>캐스팅 가져오기</button></div><label class="checkbox"><input name="booking_open" type="checkbox" ${s.booking_open?"checked":""}> 예약 가능</label><button class="button small">저장</button></form>`;
   }
   async function adminView(kind) {
+    // The search screen has nothing to load yet; the server refuses a lookup without a phone or booking number.
+    if (kind==="reservation") {
+      adminTarget(`<h2>예약 검색·입장</h2><form id="reservation-search"><label>전화번호 또는 예약번호<input name="key" required></label><button class="button">검색</button></form><div id="reservation-results"></div>`);
+      return;
+    }
     const token=await adminToken();
     const result=await api("admin-data",{kind},token);
     if (kind==="settings") {
@@ -494,8 +504,6 @@
       adminTarget(`<h2>회차·캐스팅</h2>${result.shows.map(s=>showEditor(s,result.shows)).join("")}`);
     } else if (kind==="messages") {
       adminTarget(`<h2>문자 현황</h2><p>접수는 최종 수신을 뜻하지 않습니다. 결과 미확인 건은 자동 재요청하지 않습니다.</p><table><thead><tr><th>유형</th><th>상태</th><th>요청 시각</th><th>업체 접수 ID</th><th>처리</th></tr></thead><tbody>${result.jobs.map(j=>`<tr><td>${esc(j.kind)}</td><td>${esc(j.state)}</td><td>${esc(j.created_at)}</td><td>${esc(j.provider_id||j.error)}</td><td>${(j.state==="failed"||j.state==="capped")&&j.kind!=="otp"?`<button class="button small" data-retry="${esc(j.id)}">재요청</button>`:""}</td></tr>`).join("")}</tbody></table>`);
-    } else {
-      adminTarget(`<h2>예약 검색·입장</h2><form id="reservation-search"><label>전화번호 또는 예약번호<input name="key" required></label><button class="button">검색</button></form><div id="reservation-results"></div>`);
     }
   }
   function reservationResults(rows) {

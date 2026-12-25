@@ -515,3 +515,8 @@ body.is-home .hero-title .hero-title-accent{color:#b8434a}
  .cast-ensemble .cast-label h3{font-size:18px;margin:0 0 2px}
  .cast-ensemble .cast-label span{font-size:13px}
 }
+
+/* Nothing behind the opening calligraphy may move or show through until the overlay has gone. */
+body.is-home .hero-main{animation:none}
+body.is-home.intro-hold .story-archive,body.is-home.intro-hold .hero-title-wrap,body.is-home.intro-hold .hero-story,body.is-home.intro-hold .hero-meta,body.is-home.intro-hold .hero-link,body.is-home.intro-hold .hero-scroll,body.is-home.intro-hold .hero-script-title{animation:none;transition:none;opacity:0}
+body.is-home.intro-hold .hero-scroll span{animation:none}
